@@ -4,7 +4,7 @@ import { marketDataService } from '@/services/marketDataApi';
 import { EnhancedStock, MarketAlert } from '@/types/market';
 import { useEffect } from 'react';
 
-const DEFAULT_SYMBOLS = ['NVTA', 'AAPL', 'TSLA', 'GOOGL', 'MSFT'];
+const DEFAULT_SYMBOLS = ['NVTS', 'AAPL', 'TSLA', 'GOOGL', 'MSFT'];
 
 export const useMarketData = (symbols: string[] = DEFAULT_SYMBOLS) => {
   const queryClient = useQueryClient();

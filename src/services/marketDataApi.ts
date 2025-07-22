@@ -27,8 +27,8 @@ interface SentimentData {
 
 // Mock API service - In production, this would connect to real APIs like Alpha Vantage, IEX Cloud, etc.
 export class MarketDataService {
-  private baseUrl = 'https://api.example-market-data.com'; // Replace with real API
-  private apiKey = ''; // This would come from environment variables or user input
+  private baseUrl = 'https://finnhub.io/api/v1/'; // Replace with real API
+  private apiKey = 'd1vfu7hr01qqgeelaks0d1vfu7hr01qqgeelaksg'; // This would come from environment variables or user input
 
   // Simulate real-time data with some randomization
   private generateMockData(symbol: string): MarketDataResponse {
@@ -66,12 +66,32 @@ export class MarketDataService {
     return basePrices[symbol] || 100;
   }
 
-  async getStockData(symbols: string[]): Promise<MarketDataResponse[]> {
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    return symbols.map(symbol => this.generateMockData(symbol));
+async getStockData(symbols: string[]): Promise<MarketDataResponse[]> {
+  const results: MarketDataResponse[] = [];
+  for (const symbol of symbols) {
+    const url = `${this.baseUrl}quote?symbol=${symbol}&token=${this.apiKey}`;
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      console.log(`Fetched data for ${symbol}:`, data);
+      results.push({
+        symbol,
+        price: data.c,
+        change: data.c - data.pc,
+        changePercent: ((data.c - data.pc) / data.pc) * 100,
+        volume: data.v,
+        high: data.h,
+        low: data.l,
+        open: data.o,
+        previousClose: data.pc,
+        marketCap: undefined // Finnhub's quote endpoint does not provide market cap
+      });
+    } catch (error) {
+      // Handle error (e.g., push mock data or skip)
+    }
   }
+  return results;
+}
 
   async getOptionsData(symbol: string): Promise<OptionsData> {
     await new Promise(resolve => setTimeout(resolve, 300));

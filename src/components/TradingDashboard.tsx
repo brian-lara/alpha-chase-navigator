@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +26,29 @@ export const TradingDashboard = () => {
   const [selectedStock, setSelectedStock] = useState<EnhancedStock | null>(null);
   const [filter, setFilter] = useState<'all' | 'alerts' | 'high-volume'>('all');
   
+  // Fetch market data and alerts
+  const [symbols, setSymbols] = useState<string[]>([]);
+
+  // Fetch trending symbols from Finnhub (example: US market movers)
+  useEffect(() => {
+    const fetchTrendingSymbols = async () => {
+      try {
+        const response = await fetch('https://finnhub.io/api/v1/news?category=general&token=d1vfu7hr01qqgeelaks0d1vfu7hr01qqgeelaksg');
+        const news = await response.json();
+        // Extract symbols from news articles (if available)
+        const trending = Array.from(
+          new Set(news.flatMap((item: any) => item.related ? item.related.split(',') : []))
+        ).filter(Boolean);      
+        console.log('Trending symbols found:', trending); // <-- Print to console
+        // Set symbols to trending symbols or fallback to default
+        setSymbols(trending.length > 0 ? (trending.slice(0, 5) as string[]) : ['TSLA', 'AAPL', 'NVDA', 'GME', 'AMC']);
+      } catch (error) {
+        setSymbols(['TSLA', 'AAPL', 'NVDA', 'GME', 'AMC']);
+      }
+    };
+    fetchTrendingSymbols();
+  }, []);
+
   const { stocks, isLoading, error, refetch, lastUpdated } = useMarketData();
   const { alerts } = useMarketAlerts(stocks);
 
